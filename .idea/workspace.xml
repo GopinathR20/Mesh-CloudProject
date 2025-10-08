@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="AutoImportSettings">
+    <option name="autoReloadType" value="SELECTIVE" />
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="c1d6dc03-27aa-4ab5-8069-63bd28532924" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/.idea/.gitignore" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/Mesh-cloud.iml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/compiler.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/compiler.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/encodings.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/jarRepositories.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/misc.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/modules.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/terraform.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/vcs.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/vcs.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/Mesh-Microservices-New/.github/workflows/main.yml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Mesh-Microservices-New/.idea/.gitignore" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Mesh-Microservices-New/.idea/Mesh-Microservices.iml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Mesh-Microservices-New/.idea/compiler.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Mesh-Microservices-New/.idea/encodings.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Mesh-Microservices-New/.idea/jarRepositories.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Mesh-Microservices-New/.idea/misc.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Mesh-Microservices-New/.idea/modules.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Mesh-Microservices-New/.idea/vcs.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Mesh-Microservices-New/admin-service/.gitattributes" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Mesh-Microservices-New/admin-service/.gitignore" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Mesh-Microservices-New/admin-service/.mvn/wrapper/maven-wrapper.properties" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Mesh-Microservices-New/admin-service/Dockerfile" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Mesh-Microservices-New/admin-service/mvnw" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Mesh-Microservices-New/admin-service/mvnw.cmd" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Mesh-Microservices-New/admin-service/pom.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Mesh-Microservices-New/admin-service/src/main/java/com/mesh_microservices/admin_service/AdminServiceApplication.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Mesh-Microservices-New/admin-service/src/main/java/com/mesh_microservices/admin_service/controller/AdminController.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Mesh-Microservices-New/admin-service/src/main/java/com/mesh_microservices/admin_service/model/User.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Mesh-Microservices-New/admin-service/src/main/java/com/mesh_microservices/admin_service/service/AdminService.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Mesh-Microservices-New/admin-service/src/test/java/com/mesh_microservices/admin_service/AdminServiceApplicationTests.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Mesh-Microservices-New/ai-service/.gitignore" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Mesh-Microservices-New/ai-service/Dockerfile" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Mesh-Microservices-New/ai-service/app.py" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Mesh-Microservices-New/ai-service/commands.txt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Mesh-Microservices-New/ai-service/requirements.txt" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Mesh-Microservices-New/api-gateway/.gitattributes" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Mesh-Microservices-New/api-gateway/.gitignore" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Mesh-Microservices-New/api-gateway/.mvn/wrapper/maven-wrapper.properties" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Mesh-Microservices-New/api-gateway/Dockerfile" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Mesh-Microservices-New/api-gateway/mvnw" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Mesh-Microservices-New/api-gateway/mvnw.cmd" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Mesh-Microservices-New/api-gateway/pom.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Mesh-Microservices-New/api-gateway/src/main/java/com/mesh_microservices/api_gateway/ApiGatewayApplication.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Mesh-Microservices-New/api-gateway/src/test/java/com/mesh_microservices/api_gateway/ApiGatewayApplicationTests.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Mesh-Microservices-New/classroom-service/.gitattributes" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Mesh-Microservices-New/classroom-service/.gitignore" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Mesh-Microservices-New/classroom-service/.mvn/wrapper/maven-wrapper.properties" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Mesh-Microservices-New/classroom-service/Dockerfile" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Mesh-Microservices-New/classroom-service/mvnw" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Mesh-Microservices-New/classroom-service/mvnw.cmd" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Mesh-Microservices-New/classroom-service/pom.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Mesh-Microservices-New/classroom-service/src/main/java/com/mesh_microservices/classroom_service/ClassroomServiceApplication.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Mesh-Microservices-New/classroom-service/src/main/java/com/mesh_microservices/classroom_service/config/SecurityConfig.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Mesh-Microservices-New/classroom-service/src/main/java/com/mesh_microservices/classroom_service/controller/ClassroomController.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Mesh-Microservices-New/classroom-service/src/main/java/com/mesh_microservices/classroom_service/controller/StudentController.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Mesh-Microservices-New/classroom-service/src/main/java/com/mesh_microservices/classroom_service/model/Assignment.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Mesh-Microservices-New/classroom-service/src/main/java/com/mesh_microservices/classroom_service/model/Classroom.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Mesh-Microservices-New/classroom-service/src/main/java/com/mesh_microservices/classroom_service/model/Material.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/Mesh-Microservices-New/classroom-service/src/main/java/com/mesh_microservices/classroom_service/model/Section.java" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/azure-pipelines.yml" beforeDir="false" afterPath="$PROJECT_DIR$/azure-pipelines.yml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/infrastructure/main.tf" beforeDir="false" afterPath="$PROJECT_DIR$/infrastructure/main.tf" afterDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="FileTemplateManagerImpl">
+    <option name="RECENT_TEMPLATES">
+      <list>
+        <option value="Variables File" />
+        <option value="Outputs File" />
+        <option value="Empty File" />
+        <option value="Dockerfile" />
+      </list>
+    </option>
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="GitHubPullRequestSearchHistory">{
+  &quot;lastFilter&quot;: {
+    &quot;state&quot;: &quot;OPEN&quot;,
+    &quot;assignee&quot;: &quot;GopinathR20&quot;
+  }
+}</component>
+  <component name="GithubPullRequestsUISettings"><![CDATA[{
+  "selectedUrlAndAccountId": {
+    "url": "https://github.com/GopinathR20/Mesh-CloudProject.git",
+    "accountId": "ccee6366-7c9c-43fa-990a-d4c4a786f06b"
+  }
+}]]></component>
+  <component name="ProjectColorInfo">{
+  &quot;associatedIndex&quot;: 7
+}</component>
+  <component name="ProjectId" id="33jLKcIsLBuqY15i5AI9lMXXrcO" />
+  <component name="ProjectLevelVcsManager" settingsEditedManually="true" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "git-widget-placeholder": "development",
+    "kotlin-language-version-configured": "true",
+    "last_opened_file_path": "C:/Users/gopin/OneDrive/Desktop/Mesh-cloud",
+    "settings.editor.selected.configurable": "terminal"
+  }
+}]]></component>
+  <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="0" CustomDictionaries="0" DefaultDictionary="application-level" UseSingleDictionary="true" transferred="true" />
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="c1d6dc03-27aa-4ab5-8069-63bd28532924" name="Changes" comment="" />
+      <created>1759825471972</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1759825471972</updated>
+    </task>
+    <servers />
+  </component>
+  <component name="Vcs.Log.Tabs.Properties">
+    <option name="TAB_STATES">
+      <map>
+        <entry key="MAIN">
+          <value>
+            <State />
+          </value>
+        </entry>
+      </map>
+    </option>
+  </component>
+</project>
