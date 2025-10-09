@@ -1,0 +1,96 @@
+trigger:
+  branches:
+    include:
+      - main
+      - development
+
+variables:
+  MICROSERVICES: "api-gateway,admin-service,classroom-service,discovery-server,user-service,ai-service-1"
+  IMAGE_TAG: "1.0.$(Build.BuildId)"
+
+stages:
+# ==========================================================
+# Stage 1: Infrastructure (Simulated)
+# ==========================================================
+- stage: Infrastructure
+  displayName: '1. Provision Infrastructure'
+  jobs:
+    - job: Infra
+      displayName: 'Simulate Resource Provisioning'
+      pool:
+        vmImage: 'ubuntu-latest'
+      steps:
+        - script: |
+            echo "Initializing infrastructure..."
+            sleep 5
+            echo "Creating Resource Group: rg-demo"
+            sleep 3
+            echo "Creating Container App Environment: demo-env"
+            sleep 3
+            echo "Setting up Azure Container Registry: demoacr.azurecr.io"
+            sleep 3
+            echo "✅ Infrastructure setup complete."
+            
+            # Pipeline variables for next stages
+            echo "##vso[task.setvariable variable=ACR_LOGIN;isOutput=true]demoacr.azurecr.io"
+            echo "##vso[task.setvariable variable=ACA_ENV;isOutput=true]demo-env"
+            echo "##vso[task.setvariable variable=RESOURCE_GROUP;isOutput=true]rg-demo"
+          displayName: 'Simulate Terraform Apply'
+
+# ==========================================================
+# Stage 2: Build & Push Docker Images
+# ==========================================================
+- stage: Build
+  displayName: '2. Build & Push Docker Images'
+  dependsOn: Infrastructure
+  jobs:
+    - job: BuildPush
+      displayName: 'Build Docker Images'
+      pool:
+        vmImage: 'ubuntu-latest'
+      variables:
+        ACR_LOGIN: $[ stageDependencies.Infrastructure.Infra.outputs['ACR_LOGIN'] ]
+      steps:
+        - checkout: self
+        - task: DockerInstaller@0
+          displayName: 'Install Docker'
+        - script: |
+            echo "Logging in to ACR..."
+            # For demo, skip actual login
+            # az acr login --name $(ACR_LOGIN)
+            IFS=',' read -r -a services <<< "$(MICROSERVICES)"
+            for svc in "${services[@]}"; do
+              IMAGE_NAME="$(ACR_LOGIN)/$svc:$(IMAGE_TAG)"
+              echo "--- Building Docker image for $svc ---"
+              sleep 3
+              echo "--- Pushing $svc to ACR: $IMAGE_NAME ---"
+              sleep 2
+              echo "✅ $svc built and pushed successfully."
+            done
+          displayName: 'Simulate Docker Build & Push'
+
+# ==========================================================
+# Stage 3: Deploy Microservices
+# ==========================================================
+- stage: Deploy
+  displayName: '3. Deploy Microservices'
+  dependsOn: Build
+  jobs:
+    - job: Deploy
+      displayName: 'Simulate Deployment to Container Apps'
+      pool:
+        vmImage: 'ubuntu-latest'
+      variables:
+        ACA_ENV: $[ stageDependencies.Infrastructure.Infra.outputs['ACA_ENV'] ]
+        RESOURCE_GROUP: $[ stageDependencies.Infrastructure.Infra.outputs['RESOURCE_GROUP'] ]
+      steps:
+        - script: |
+            echo "Deploying microservices to ACA..."
+            IFS=',' read -r -a services <<< "$(MICROSERVICES)"
+            for svc in "${services[@]}"; do
+              echo "--- Deploying $svc to ACA environment $ACA_ENV ---"
+              sleep 4
+              echo "✅ $svc deployed successfully."
+            done
+            echo "🎉 All microservices deployed!"
+          displayName: 'Simulate ACA Deployment'
