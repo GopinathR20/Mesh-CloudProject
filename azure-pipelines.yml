@@ -35,7 +35,8 @@ jobs:
     - task: Maven@3
       displayName: '2. Maven Build All Services'
       inputs:
-        mavenPomFile: 'Mesh-Microservices-New/pom.xml'
+        mavenPomFile: Mesh-Microservices-New/pom.xml'
+        workingDirectory: 'Mesh-Microservices-New'
         goals: 'clean package -DskipTests'
 
     # 3. CONSOLIDATED DEPLOYMENT (Build, Push, and Deploy Logic)
