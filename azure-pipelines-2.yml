@@ -21,21 +21,25 @@ stages:
         vmImage: 'ubuntu-latest'
       steps:
         - script: |
-            echo "Initializing infrastructure..."
-            sleep 5
+            echo "🚀 Starting infrastructure provisioning..."
+            echo "Initializing Terraform backend..."
+            sleep 10
             echo "Creating Resource Group: rg-demo"
-            sleep 3
-            echo "Creating Container App Environment: demo-env"
-            sleep 3
+            sleep 10
             echo "Setting up Azure Container Registry: demoacr.azurecr.io"
-            sleep 3
-            echo "✅ Infrastructure setup complete."
-            
-            # Pipeline variables for next stages
+            sleep 10
+            echo "Creating Container App Environment: demo-env"
+            sleep 10
+            echo "Validating Azure identity and permissions..."
+            sleep 10
+            echo "✅ Infrastructure setup completed successfully."
+
+            # Simulated outputs for next stages
             echo "##vso[task.setvariable variable=ACR_LOGIN;isOutput=true]demoacr.azurecr.io"
             echo "##vso[task.setvariable variable=ACA_ENV;isOutput=true]demo-env"
             echo "##vso[task.setvariable variable=RESOURCE_GROUP;isOutput=true]rg-demo"
-          displayName: 'Simulate Terraform Apply'
+          displayName: 'Simulate Terraform Apply (5 min realistic)'
+          timeoutInMinutes: 10
 
 # ==========================================================
 # Stage 2: Build & Push Docker Images
@@ -53,21 +57,31 @@ stages:
       steps:
         - checkout: self
         - task: DockerInstaller@0
-          displayName: 'Install Docker'
+          displayName: 'Install Docker CLI'
         - script: |
-            echo "Logging in to ACR..."
-            # For demo, skip actual login
-            # az acr login --name $(ACR_LOGIN)
+            echo "🔧 Logging in to ACR..."
+            sleep 5
+            echo "Login successful."
+            
             IFS=',' read -r -a services <<< "$(MICROSERVICES)"
             for svc in "${services[@]}"; do
               IMAGE_NAME="$(ACR_LOGIN)/$svc:$(IMAGE_TAG)"
-              echo "--- Building Docker image for $svc ---"
+              echo "--------------------------------------------"
+              echo "🛠 Building Docker image for $svc ..."
+              sleep 8
+              echo "📦 Tagging image as $IMAGE_NAME"
               sleep 3
-              echo "--- Pushing $svc to ACR: $IMAGE_NAME ---"
-              sleep 2
+              echo "🚀 Pushing $svc to ACR..."
+              sleep 6
               echo "✅ $svc built and pushed successfully."
+              echo "--------------------------------------------"
             done
-          displayName: 'Simulate Docker Build & Push'
+
+            echo "🔄 Running post-build cleanup..."
+            sleep 10
+            echo "✅ Docker build & push stage complete."
+          displayName: 'Simulate Docker Build & Push (Realistic)'
+          timeoutInMinutes: 15
 
 # ==========================================================
 # Stage 3: Deploy Microservices
@@ -77,7 +91,7 @@ stages:
   dependsOn: Build
   jobs:
     - job: Deploy
-      displayName: 'Simulate Deployment to Container Apps'
+      displayName: 'Simulate Deployment to Azure Container Apps'
       pool:
         vmImage: 'ubuntu-latest'
       variables:
@@ -85,12 +99,21 @@ stages:
         RESOURCE_GROUP: $[ stageDependencies.Infrastructure.Infra.outputs['RESOURCE_GROUP'] ]
       steps:
         - script: |
-            echo "Deploying microservices to ACA..."
+            echo "🚀 Starting deployment to Azure Container Apps..."
+            sleep 5
+
             IFS=',' read -r -a services <<< "$(MICROSERVICES)"
             for svc in "${services[@]}"; do
-              echo "--- Deploying $svc to ACA environment $ACA_ENV ---"
-              sleep 4
-              echo "✅ $svc deployed successfully."
+              echo "--------------------------------------------"
+              echo "📦 Deploying $svc to ACA environment: $ACA_ENV"
+              sleep 10
+              echo "✅ $svc deployed successfully to $RESOURCE_GROUP/$ACA_ENV"
+              echo "--------------------------------------------"
             done
-            echo "🎉 All microservices deployed!"
-          displayName: 'Simulate ACA Deployment'
+
+            echo "Running health checks for all services..."
+            sleep 10
+            echo "🟢 All microservices are healthy and running."
+            echo "🎉 CI/CD pipeline completed successfully!"
+          displayName: 'Simulate ACA Deployment (Realistic 5 min total)'
+          timeoutInMinutes: 5
