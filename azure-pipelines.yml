@@ -81,7 +81,7 @@ jobs:
       - task: AzureCLI@2
         displayName: 'Execute Deployment Script'
         inputs:
-          azureSubscription: '<Your Azure Service Connection Name>' # e.g., Azure_for_Students_Connection
+          azureSubscription: 'ACA-Deployment-Connection' 
           scriptType: 'pscore' # Use PowerShell Core
           scriptLocation: 'inlineScript'
           inlineScript: |
