@@ -73,7 +73,7 @@ stages:
                 echo "##vso[task.setvariable variable=TF_ACA_ENV;isOutput=true]$ACA_ENV"
                 echo "##vso[task.setvariable variable=TF_RG;isOutput=true]$RG_NAME"
                 echo "##vso[task.setvariable variable=TF_COSMOS_URI;isOutput=true]$COSMOS_URI"
-                echo "##vso[task.setvariable variable=TF_COSMOS_KEY;isOutput=true]$COSMOS_KEY"
+                echo "##vso[task.setvariable variable=TF_COSMOS_KEY;isOutput=true;issecret=true]$COSMOS_KEY"
 
   # ==========================================================
   # Stage 2: Build & Push Docker Images
