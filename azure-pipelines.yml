@@ -27,10 +27,11 @@ jobs:
 
     steps:
       - task: JavaToolInstaller@0
-        displayName: 'Install Java 17'
+        displayName: '1. Install Java 17'
         inputs:
           versionSpec: '17'
           jdkArchitectureOption: 'x64'
+          jdkSourceOption: 'PreInstalled'
 
       # 1. Continuous Integration (CI) - Build
       - task: Maven@3
