@@ -28,8 +28,8 @@ jobs:
       displayName: '1. Install Java 17'
       inputs:
         versionSpec: '17'
-        architecture: 'x64'
-        jdkSource: 'PreInstalled' # FIX: Explicitly specify source to avoid input error
+        jdkArchitectureOption: 'x64'
+        jdkSourceOption: 'PreInstalled' # FIX: Explicitly specify source to avoid input error
 
     # 2. Continuous Integration (CI) - Build JARs
     - task: Maven@3
