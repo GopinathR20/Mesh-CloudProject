@@ -8,7 +8,7 @@ pool:
 
 variables:
   - name: azureServiceConnection
-    value: 'ACA-Deployment-Connection'
+    value: 'ACA-Deployment-Connection-Go'
   - name: location
     value: 'centralindia'
   - name: MICROSERVICE_LIST
