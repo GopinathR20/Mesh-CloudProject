@@ -1,4 +1,4 @@
-import streamlit as st
+    import streamlit as st
 import google.generativeai as genai
 import os
 import requests
@@ -71,7 +71,7 @@ def get_text_from_url(url):
                 text += para.text + "\n"
         else:
             raise ValueError("Unsupported file type. Please use a .pdf or .docx URL.")
-        
+
         if not text.strip():
             raise ValueError("Could not extract any text from the document.")
         return text
@@ -98,7 +98,7 @@ def get_text_from_upload(uploaded_file):
                 text += para.text + "\n"
         else:
             raise ValueError("Unsupported file type. Please upload a .pdf or .docx file.")
-        
+
         if not text.strip():
             raise ValueError("Could not extract any text from the document.")
         return text
@@ -188,7 +188,7 @@ if not st.session_state.document_processed:
                 st.rerun()
             elif submitted:
                 st.warning("Please enter a URL.")
-    
+
     with tab2:
         uploaded_file = st.file_uploader("Choose a .pdf or .docx file", type=["pdf", "docx"])
         if uploaded_file is not None:
@@ -196,7 +196,7 @@ if not st.session_state.document_processed:
                 try:
                     doc_text = get_text_from_upload(uploaded_file)
                     process_document(doc_text, uploaded_file.name)
-                    st.rerun() 
+                    st.rerun()
                 except (ValueError, RuntimeError) as e:
                     st.error(str(e))
 
@@ -205,7 +205,7 @@ else:
     # Display Summary and Example Questions
     with st.expander("📄 Document Summary", expanded=True):
         st.markdown(st.session_state.get("summary", "No summary available."))
-    
+
     st.markdown("##### Start the conversation")
     example_questions = st.session_state.get("example_questions", [])
     if example_questions:

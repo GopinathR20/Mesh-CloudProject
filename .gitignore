@@ -1,0 +1,21 @@
+# Terraform state and variables
+*.tfstate
+*.tfstate.backup
+*.tfvars
+
+# Terraform directories
+infrastructure/.terraform/
+infrastructure/.terraform/providers/
+
+# Logs and IDE files
+*.log
+.idea/
+*.iml
+
+# Python / AI service
+__pycache__/
+*.pyc
+
+# Node / frontend (if any)
+node_modules/
+dist/

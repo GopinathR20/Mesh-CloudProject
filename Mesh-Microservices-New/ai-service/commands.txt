@@ -1,1 +1,1 @@
-Command to run the streamlit application: streamlit run app.py 
+Command to run the streamlit application: streamlit run app.py
