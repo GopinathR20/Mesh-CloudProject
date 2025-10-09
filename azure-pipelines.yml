@@ -35,7 +35,7 @@ jobs:
     - task: Maven@3
       displayName: '2. Maven Build All Services'
       inputs:
-        mavenPomFile: 'pom.xml'
+        mavenPomFile: 'Mesh-Microservices-New/pom.xml'
         goals: 'clean package -DskipTests'
 
     # 3. CONSOLIDATED DEPLOYMENT (Build, Push, and Deploy Logic)
@@ -65,7 +65,7 @@ jobs:
             IMAGE_NAME="$ACR_SERVER/$SERVICE_NAME:$IMAGE_TAG"
             
             # Docker Build (CI)
-            docker build -t $IMAGE_NAME ./$SERVICE_NAME
+            docker build -t $IMAGE_NAME ./Mesh-Microservices-New/$SERVICE_NAME
             
             # Docker Push (CD)
             docker push $IMAGE_NAME
