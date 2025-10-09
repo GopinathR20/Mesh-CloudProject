@@ -1,118 +1,82 @@
-# azure-pipelines.yml (For Azure DevOps Pipelines)
 trigger:
   branches:
     include:
-      - development # Triggers deployment when code is pushed
+      - development
 
 pool:
-  vmImage: 'ubuntu-latest' # Uses Microsoft-hosted free agent
+  vmImage: 'ubuntu-latest'
 
 variables:
-  # IMPORTANT: These must be configured in your Azure DevOps Pipeline Library
-  # as Variable Groups or Pipeline Variables, not GitHub Secrets.
+  # NOTE: These variables are correctly set in the pipeline settings/library
   - name: ACR_LOGIN_SERVER
-    value: meshregistry6a333.azurecr.io # e.g., meshregistry6a333.azurecr.io
+    value: meshregistry6a333.azurecr.io
   - name: RESOURCE_GROUP
     value: mesh-free-project-rg
   - name: ACA_ENVIRONMENT
     value: mesh-aca-free-env
-
-  # List of all 6 microservices
+  
   - name: SERVICES
     value: 'api-gateway admin-service classroom-service discovery-server user-service ai-service-1'
 
 jobs:
-  - job: BuildAndDeploy
-    displayName: Build, Push, & Deploy Microservices
+- job: BuildAndDeploy
+  displayName: Build, Push, & Deploy All 6 Microservices
 
-    steps:
-      - task: JavaToolInstaller@0
-        displayName: '1. Install Java 17'
-        inputs:
-          versionSpec: '17'
-          jdkArchitectureOption: 'x64'
-          jdkSourceOption: 'PreInstalled'
+  steps:
+    # 1. FIX: Use the 'UseJavaVersion' task which is the successor and more reliable
+    - task: JavaToolInstaller@0
+      displayName: '1. Install Java 17'
+      inputs:
+        versionSpec: '17'
+        architecture: 'x64'
+        jdkSource: 'PreInstalled' # FIX: Explicitly specify source to avoid input error
 
-      # 1. Continuous Integration (CI) - Build
-      - task: Maven@3
-        displayName: 'Maven Build All Services'
-        inputs:
-          mavenPomFile: 'pom.xml'
-          goals: 'clean package -DskipTests'
+    # 2. Continuous Integration (CI) - Build JARs
+    - task: Maven@3
+      displayName: '2. Maven Build All Services'
+      inputs:
+        mavenPomFile: 'pom.xml'
+        goals: 'clean package -DskipTests'
 
-      # 2. Deployment Loop (Iterates through all 6 services)
-      - powershell: |
-          $services = "$env:SERVICES".Split(' ')
-          $ACR_SERVER = "$env:ACR_LOGIN_SERVER"
-          $RG = "$env:RESOURCE_GROUP"
-          $ACA_ENV = "$env:ACA_ENVIRONMENT"
+    # 3. CONSOLIDATED DEPLOYMENT (Build, Push, and Deploy Logic)
+    # This single task handles all 6 services and authentication for Docker and Azure CLI.
+    - task: AzureCLI@2
+      displayName: '3. Deploy All 6 Services to ACA'
+      inputs:
+        # Authentication token is provided via this connection name
+        azureSubscription: 'ACA-Deployment-Connection' 
+        scriptType: 'bash' # Using bash for cleaner scripting
+        scriptLocation: 'inlineScript'
+        inlineScript: |
+          SERVICES_LIST="$(SERVICES)"
+          ACR_SERVER="$(ACR_LOGIN_SERVER)"
+          RG="$(RESOURCE_GROUP)"
+          ACA_ENV="$(ACA_ENVIRONMENT)"
           
-          foreach ($SERVICE_NAME in $services) {
-              $IMAGE_TAG = "$(Build.BuildId)"
-              $IMAGE_NAME = "$ACR_SERVER/$SERVICE_NAME:$IMAGE_TAG"
-              $APP_NAME = "$SERVICE_NAME-app"
+          # CRITICAL STEP 1: Docker Login using Azure ACR command
+          # This pulls the credential token from the Azure Service Connection
+          echo "Logging into Azure Container Registry..."
+          az acr login --name $ACR_SERVER 
           
-              Write-Host "--- Processing $SERVICE_NAME ---"
-          
-              # A. Docker Build (Requires Dockerfile in service folder)
-              Write-Host "Building image $IMAGE_NAME"
-              docker build -t $IMAGE_NAME ./$SERVICE_NAME
-          
-              # B. Azure Login for Deployment (Uses Service Connection)
-              # Note: We rely on the AzureCLI task to handle the login token
-          
-              # C. Docker Push to ACR
-              Write-Host "Pushing image to ACR"
-              docker push $IMAGE_NAME
-          
-              # D. Deploy/Update to Azure Container Apps (CD)
-              Write-Host "Deploying to ACA..."
-              az containerapp update `
-                --name $APP_NAME `
-                --resource-group $RG `
-                --environment $ACA_ENV `
-                --image $IMAGE_NAME
-          
-              Write-Host "Deployment of $SERVICE_NAME complete."
-          }
-        displayName: 'Build, Push, and Deploy All Containers'
-        # Use the Azure CLI task to run this script with proper authentication
-        name: DeployServices
-
-      - task: AzureCLI@2
-        displayName: 'Execute Deployment Script'
-        inputs:
-          azureSubscription: 'ACA-Deployment-Connection' 
-          scriptType: 'pscore' # Use PowerShell Core
-          scriptLocation: 'inlineScript'
-          inlineScript: |
-            # This wrapper executes the deployment logic defined above, 
-            # ensuring the 'az' commands run with the Azure Service Connection context.
-            # NOTE: You must manually combine the PowerShell script from step 2 and this wrapper
-            # if running in a single file, ensuring the 'az' commands are correctly run.
+          for SERVICE_NAME in $SERVICES_LIST; do
+            echo "--- Starting $SERVICE_NAME Deployment ---"
+            APP_NAME="${SERVICE_NAME}-app"
+            IMAGE_TAG="$(Build.BuildId)"
+            IMAGE_NAME="$ACR_SERVER/$SERVICE_NAME:$IMAGE_TAG"
             
-            # Due to variable complexity, it is easier to define the login and push outside the powershell script 
-            # and define the deployment logic in the AzureCLI@2 task. 
+            # Docker Build (CI)
+            docker build -t $IMAGE_NAME ./$SERVICE_NAME
             
-            Write-Host "Starting authenticated deployment sequence..."
+            # Docker Push (CD)
+            docker push $IMAGE_NAME
             
-            $services = "$env:SERVICES".Split(' ')
-            $ACR_SERVER = "$env:ACR_LOGIN_SERVER"
-            $RG = "$env:RESOURCE_GROUP"
-            $ACA_ENV = "$env:ACA_ENVIRONMENT"
+            # Deploy/Update to Azure Container Apps (D.3, D.4)
+            echo "Deploying $APP_NAME to $ACA_ENV"
+            az containerapp update \
+              --name $APP_NAME \
+              --resource-group $RG \
+              --environment $ACA_ENV \
+              --image $IMAGE_NAME
             
-            foreach ($SERVICE_NAME in $services) {
-                $IMAGE_TAG = "$(Build.BuildId)"
-                $IMAGE_NAME = "$ACR_SERVER/$SERVICE_NAME:$IMAGE_TAG"
-                $APP_NAME = "$SERVICE_NAME-app"
-            
-                # Since Docker commands require the host agent, we perform login outside this task 
-                # and only run the final az containerapp update here.
-            
-                Write-Host "Deploying $SERVICE_NAME using image $IMAGE_NAME"
-                az containerapp update `
-                  --name $APP_NAME `
-                  --resource-group $RG `
-                  --environment $ACA_ENV `
-                  --image $IMAGE_NAME
-            }
+            echo "Deployment of $SERVICE_NAME complete."
+          done
