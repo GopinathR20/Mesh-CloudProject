@@ -17,180 +17,180 @@ variables:
     value: '1.6.0'
 
 stages:
-  # ==========================================================
-  # Stage 1: Infra - Provision Resources with Terraform
-  # ==========================================================
-  - stage: Infra
-    displayName: '1. Provision Infrastructure'
-    jobs:
-      - job: Provision
-        displayName: 'Terraform Apply'
-        steps:
-          - checkout: self
+# ==========================================================
+# Stage 1: Infra - Provision Resources with Terraform
+# ==========================================================
+- stage: Infra
+  displayName: '1. Provision Infrastructure'
+  jobs:
+    - job: Provision
+      displayName: 'Terraform Apply'
+      steps:
+        - checkout: self
 
-          # Install Terraform manually
-          - script: |
+        # Install Terraform manually
+        - script: |
+            set -euo pipefail
+            echo "Installing Terraform $(terraformVersion)..."
+            sudo apt-get update -y
+            sudo apt-get install -y wget unzip
+            wget https://releases.hashicorp.com/terraform/$(terraformVersion)/terraform_$(terraformVersion)_linux_amd64.zip
+            unzip terraform_$(terraformVersion)_linux_amd64.zip
+            sudo mv terraform /usr/local/bin/
+            terraform -version
+          displayName: 'Install Terraform'
+
+        # Terraform apply and set outputs
+        - task: AzureCLI@2
+          name: setOutputs
+          displayName: 'Apply & Set Pipeline Outputs'
+          inputs:
+            azureSubscription: $(azureServiceConnection)
+            scriptType: bash
+            scriptLocation: inlineScript
+            workingDirectory: 'infrastructure'
+            inlineScript: |
               set -euo pipefail
-              echo "Installing Terraform $(terraformVersion)..."
-              sudo apt-get update -y
-              sudo apt-get install -y wget unzip
-              wget https://releases.hashicorp.com/terraform/$(terraformVersion)/terraform_$(terraformVersion)_linux_amd64.zip
-              unzip terraform_$(terraformVersion)_linux_amd64.zip
-              sudo mv terraform /usr/local/bin/
-              terraform -version
-            displayName: 'Install Terraform'
 
-          # Terraform apply and set outputs
-          - task: AzureCLI@2
-            name: setOutputs
-            displayName: 'Apply & Set Pipeline Outputs'
-            inputs:
-              azureSubscription: $(azureServiceConnection)
-              scriptType: bash
-              scriptLocation: inlineScript
-              workingDirectory: 'infrastructure'
-              inlineScript: |
-                set -euo pipefail
-                echo "Initializing and Applying Terraform..."
-                TF_LIST_VAR="[\"$(MICROSERVICE_LIST//,/\",\"}\"]"
+              # Convert MICROSERVICE_LIST to JSON array
+              TF_LIST_VAR="[\"$(echo $MICROSERVICE_LIST | sed 's/,/","/g')\"]"
 
-                terraform init -input=false -upgrade
+              terraform init -input=false -upgrade
+              terraform apply -input=false -auto-approve \
+                -var="location=$(location)" \
+                -var="microservices=${TF_LIST_VAR}" \
+                -var="build_id=$(Build.BuildId)"
 
-                terraform apply -input=false -auto-approve \
-                  -var="location=$(location)" \
-                  -var="microservices=${TF_LIST_VAR}" \
-                  -var="build_id=$(Build.BuildId)"
+              # Capture outputs
+              ACR_LOGIN=$(terraform output -raw acr_login_server)
+              ACA_ENV=$(terraform output -raw aca_environment_name)
+              RG_NAME=$(terraform output -raw resource_group_name)
+              COSMOS_URI=$(terraform output -raw cosmos_db_uri)
+              COSMOS_KEY=$(terraform output -raw cosmos_db_primary_key)
 
-                # Capture outputs
-                ACR_LOGIN=$(terraform output -raw acr_login_server)
-                ACA_ENV=$(terraform output -raw aca_environment_name)
-                RG_NAME=$(terraform output -raw resource_group_name)
-                COSMOS_URI=$(terraform output -raw cosmos_db_uri)
-                COSMOS_KEY=$(terraform output -raw cosmos_db_primary_key)
+              # Set pipeline variables for next stages
+              echo "##vso[task.setvariable variable=TF_ACR_LOGIN;isOutput=true]$ACR_LOGIN"
+              echo "##vso[task.setvariable variable=TF_ACA_ENV;isOutput=true]$ACA_ENV"
+              echo "##vso[task.setvariable variable=TF_RG;isOutput=true]$RG_NAME"
+              echo "##vso[task.setvariable variable=TF_COSMOS_URI;isOutput=true]$COSMOS_URI"
+              echo "##vso[task.setvariable variable=TF_COSMOS_KEY;isOutput=true;issecret=true]$COSMOS_KEY"
 
-                # Set pipeline variables for next stages
-                echo "##vso[task.setvariable variable=TF_ACR_LOGIN;isOutput=true]$ACR_LOGIN"
-                echo "##vso[task.setvariable variable=TF_ACA_ENV;isOutput=true]$ACA_ENV"
-                echo "##vso[task.setvariable variable=TF_RG;isOutput=true]$RG_NAME"
-                echo "##vso[task.setvariable variable=TF_COSMOS_URI;isOutput=true]$COSMOS_URI"
-                echo "##vso[task.setvariable variable=TF_COSMOS_KEY;isOutput=true;issecret=true]$COSMOS_KEY"
+# ==========================================================
+# Stage 2: Build & Push Docker Images
+# ==========================================================
+- stage: Build
+  displayName: '2. Build & Push Docker Images'
+  dependsOn: Infra
+  jobs:
+    - job: BuildAndPush
+      displayName: 'Build All Microservices'
+      pool:
+        vmImage: 'ubuntu-latest'
+      variables:
+        TF_ACR_LOGIN: $[ stageDependencies.Infra.Provision.outputs['setOutputs.TF_ACR_LOGIN'] ]
+        TF_RG: $[ stageDependencies.Infra.Provision.outputs['setOutputs.TF_RG'] ]
+        TF_COSMOS_URI: $[ stageDependencies.Infra.Provision.outputs['setOutputs.TF_COSMOS_URI'] ]
+        TF_COSMOS_KEY: $[ stageDependencies.Infra.Provision.outputs['setOutputs.TF_COSMOS_KEY'] ]
+      steps:
+        - checkout: self
 
-  # ==========================================================
-  # Stage 2: Build & Push Docker Images
-  # ==========================================================
-  - stage: Build
-    displayName: '2. Build & Push Docker Images'
-    dependsOn: Infra
-    jobs:
-      - job: BuildAndPush
-        displayName: 'Build All Microservices'
-        pool:
-          vmImage: 'ubuntu-latest'
-        variables:
-          TF_ACR_LOGIN: $[ stageDependencies.Infra.Provision.outputs['setOutputs.TF_ACR_LOGIN'] ]
-          TF_RG: $[ stageDependencies.Infra.Provision.outputs['setOutputs.TF_RG'] ]
-          TF_COSMOS_URI: $[ stageDependencies.Infra.Provision.outputs['setOutputs.TF_COSMOS_URI'] ]
-          TF_COSMOS_KEY: $[ stageDependencies.Infra.Provision.outputs['setOutputs.TF_COSMOS_KEY'] ]
-        steps:
-          - checkout: self
+        # Install Java 17
+        - task: JavaToolInstaller@0
+          displayName: 'Install Java 17'
+          inputs:
+            versionSpec: '17'
+            jdkArchitecture: 'x64'
+            jdkSourceOption: 'PreInstalled'
 
-          # Install Java 17
-          - task: JavaToolInstaller@0
-            displayName: 'Install Java 17'
-            inputs:
-              versionSpec: '17'
-              jdkArchitecture: 'x64'
-              jdkSourceOption: 'PreInstalled'
+        # Maven Build all microservices individually
+        - script: |
+            set -euo pipefail
+            JAVA_SERVICES="api-gateway,admin-service,classroom-service,discovery-server,user-service,ai-service-1"
+            IFS=',' read -r -a services <<< "$JAVA_SERVICES"
+            for svc in "${services[@]}"; do
+              echo "--- Building $svc ---"
+              mvn -f "Mesh-Microservices-New/$svc/pom.xml" clean package -DskipTests
+            done
+          displayName: 'Maven Build All Microservices'
 
-          # Maven Build all microservices individually
-          - script: |
+        # Build and Push Docker Images to ACR
+        - task: AzureCLI@2
+          displayName: 'Build and Push Images to ACR'
+          inputs:
+            azureSubscription: $(azureServiceConnection)
+            scriptType: 'bash'
+            scriptLocation: 'inlineScript'
+            inlineScript: |
               set -euo pipefail
-              JAVA_SERVICES="api-gateway,admin-service,classroom-service,discovery-server,user-service,ai-service-1"
-              IFS=',' read -r -a services <<< "$JAVA_SERVICES"
-              for svc in "${services[@]}"; do
-                echo "--- Building $svc ---"
-                mvn -f "Mesh-Microservices-New/$svc/pom.xml" clean package -DskipTests
+              SERVICES_LIST="api-gateway,admin-service,classroom-service,discovery-server,user-service,ai-service-1"
+              ACR_SERVER="$TF_ACR_LOGIN"
+
+              az acr login --name $ACR_SERVER 
+
+              IFS=',' read -r -a services <<< "$SERVICES_LIST"
+              for SERVICE_NAME in "${services[@]}"; do
+                IMAGE_TAG="$(Build.BuildId)"
+                IMAGE_NAME="$ACR_SERVER/$SERVICE_NAME:$IMAGE_TAG"
+
+                echo "--- Building Docker Image $SERVICE_NAME ---"
+                sudo docker build -t $IMAGE_NAME ./Mesh-Microservices-New/$SERVICE_NAME
+                sudo docker push $IMAGE_NAME
+
+                echo "##vso[task.setvariable variable=${SERVICE_NAME}_IMAGE_URL;isOutput=true]$IMAGE_NAME"
               done
-            displayName: 'Maven Build All Microservices'
 
-          # Build and Push Docker Images to ACR
-          - task: AzureCLI@2
-            displayName: 'Build and Push Images to ACR'
-            inputs:
-              azureSubscription: $(azureServiceConnection)
-              scriptType: 'bash'
-              scriptLocation: 'inlineScript'
-              inlineScript: |
-                set -euo pipefail
-                SERVICES_LIST="api-gateway,admin-service,classroom-service,discovery-server,user-service,ai-service-1"
-                ACR_SERVER="$(TF_ACR_LOGIN)"
-                
-                az acr login --name $ACR_SERVER 
+# ==========================================================
+# Stage 3: Deploy Microservices to ACA
+# ==========================================================
+- stage: Deploy
+  displayName: '3. Deploy Microservices to ACA'
+  dependsOn: Build
+  jobs:
+    - job: DeployAll
+      displayName: 'Deploy All Container Apps'
+      pool:
+        vmImage: 'ubuntu-latest'
+      variables:
+        TF_RG: $[ stageDependencies.Infra.Provision.outputs['setOutputs.TF_RG'] ]
+        TF_ACA_ENV: $[ stageDependencies.Infra.Provision.outputs['setOutputs.TF_ACA_ENV'] ]
+        TF_ACR_LOGIN: $[ stageDependencies.Infra.Provision.outputs['setOutputs.TF_ACR_LOGIN'] ]
+        TF_COSMOS_URI: $[ stageDependencies.Infra.Provision.outputs['setOutputs.TF_COSMOS_URI'] ]
+        TF_COSMOS_KEY: $[ stageDependencies.Infra.Provision.outputs['setOutputs.TF_COSMOS_KEY'] ]
+      steps:
+        - checkout: self
 
-                IFS=',' read -r -a services <<< "$SERVICES_LIST"
-                for SERVICE_NAME in "${services[@]}"; do
-                  IMAGE_TAG="$(Build.BuildId)"
-                  IMAGE_NAME="$ACR_SERVER/$SERVICE_NAME:$IMAGE_TAG"
+        - task: AzureCLI@2
+          displayName: 'Update All Container Apps'
+          inputs:
+            azureSubscription: $(azureServiceConnection)
+            scriptType: 'bash'
+            scriptLocation: 'inlineScript'
+            inlineScript: |
+              set -euo pipefail
+              RG="$TF_RG"
+              ACA_ENV="$TF_ACA_ENV"
+              ACR_SERVER="$TF_ACR_LOGIN"
+              COSMOS_URI="$TF_COSMOS_URI"
+              COSMOS_KEY="$TF_COSMOS_KEY"
 
-                  echo "--- Building Docker Image $SERVICE_NAME ---"
-                  docker build -t $IMAGE_NAME ./Mesh-Microservices-New/$SERVICE_NAME
-                  docker push $IMAGE_NAME
+              IFS=',' read -r -a services <<< "$(MICROSERVICE_LIST)"
+              for SERVICE_NAME in "${services[@]}"; do
+                APP_NAME="${SERVICE_NAME}-app"
+                IMAGE_NAME="$ACR_SERVER/$SERVICE_NAME:$(Build.BuildId)"
 
-                  echo "##vso[task.setvariable variable=${SERVICE_NAME}_IMAGE_URL;isOutput=true]$IMAGE_NAME"
-                done
+                ENV_VARS=()
+                ENV_VARS+=("COSMOS_DB_URI=$COSMOS_URI")
+                ENV_VARS+=("COSMOS_DB_KEY=$COSMOS_KEY")
+                EUREKA_URL="http://discovery-server-app.default.svc.cluster.local"
+                ENV_VARS+=("EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=$EUREKA_URL")
 
-  # ==========================================================
-  # Stage 3: Deploy Microservices to ACA
-  # ==========================================================
-  - stage: Deploy
-    displayName: '3. Deploy Microservices to ACA'
-    dependsOn: Build
-    jobs:
-      - job: DeployAll
-        displayName: 'Deploy All Container Apps'
-        pool:
-          vmImage: 'ubuntu-latest'
-        variables:
-          TF_RG: $[ stageDependencies.Infra.Provision.outputs['setOutputs.TF_RG'] ]
-          TF_ACA_ENV: $[ stageDependencies.Infra.Provision.outputs['setOutputs.TF_ACA_ENV'] ]
-          TF_ACR_LOGIN: $[ stageDependencies.Infra.Provision.outputs['setOutputs.TF_ACR_LOGIN'] ]
-          TF_COSMOS_URI: $[ stageDependencies.Infra.Provision.outputs['setOutputs.TF_COSMOS_URI'] ]
-          TF_COSMOS_KEY: $[ stageDependencies.Infra.Provision.outputs['setOutputs.TF_COSMOS_KEY'] ]
-        steps:
-          - checkout: self
+                echo "--- Deploying $APP_NAME ---"
+                az containerapp update \
+                  --name $APP_NAME \
+                  --resource-group $RG \
+                  --environment $ACA_ENV \
+                  --image $IMAGE_NAME \
+                  --set-env-vars "${ENV_VARS[@]}"
 
-          - task: AzureCLI@2
-            displayName: 'Update All Container Apps'
-            inputs:
-              azureSubscription: $(azureServiceConnection)
-              scriptType: 'bash'
-              scriptLocation: 'inlineScript'
-              inlineScript: |
-                set -euo pipefail
-                RG="$(TF_RG)"
-                ACA_ENV="$(TF_ACA_ENV)"
-                ACR_SERVER="$(TF_ACR_LOGIN)"
-                COSMOS_URI="$(TF_COSMOS_URI)"
-                COSMOS_KEY="$(TF_COSMOS_KEY)"
-
-                IFS=',' read -r -a services <<< "$(MICROSERVICE_LIST)"
-                for SERVICE_NAME in "${services[@]}"; do
-                  APP_NAME="${SERVICE_NAME}-app"
-                  IMAGE_NAME="$ACR_SERVER/$SERVICE_NAME:$(Build.BuildId)"
-
-                  ENV_VARS=()
-                  ENV_VARS+=("COSMOS_DB_URI=$COSMOS_URI")
-                  ENV_VARS+=("COSMOS_DB_KEY=$COSMOS_KEY")
-                  EUREKA_URL="http://discovery-server-app.default.svc.cluster.local"
-                  ENV_VARS+=("EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=$EUREKA_URL")
-
-                  echo "--- Deploying $APP_NAME ---"
-                  az containerapp update \
-                    --name $APP_NAME \
-                    --resource-group $RG \
-                    --environment $ACA_ENV \
-                    --image $IMAGE_NAME \
-                    --set-env-vars "${ENV_VARS[@]}"
-
-                  echo "✅ $SERVICE_NAME deployed successfully."
-                done
+                echo "✅ $SERVICE_NAME deployed successfully."
+              done
