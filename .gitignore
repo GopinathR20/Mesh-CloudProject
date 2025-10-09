@@ -1,10 +1,10 @@
-# Terraform
-infrastructure/.terraform/
+# Terraform state and variables
 *.tfstate
 *.tfstate.backup
 *.tfvars
 
-# Terraform provider binaries
+# Terraform directories
+infrastructure/.terraform/
 infrastructure/.terraform/providers/
 
 # Logs and IDE files
