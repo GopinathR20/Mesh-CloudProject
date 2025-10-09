@@ -18,12 +18,18 @@ stages:
       steps:
         - script: |
             echo "Initializing Terraform..."
+            sleep 5
             echo "Applying Terraform configuration..."
-            echo "Resource group: rg-app-environment"
-            echo "Container App Environment: aca-environment"
-            echo "ACR Login Server: companyacr.azurecr.io"
-            echo "Cosmos DB URI: https://cosmosdb-app.documents.azure.com:443/"
-            echo "Cosmos DB Key: SECURE_KEY"
+            sleep 5
+            echo "Creating Resource group: rg-app-environment"
+            sleep 3
+            echo "Setting up Container App Environment: aca-environment"
+            sleep 3
+            echo "Configuring ACR login: companyacr.azurecr.io"
+            sleep 2
+            echo "Configuring Cosmos DB..."
+            sleep 2
+            echo "Provisioning complete."
             
             # Set pipeline variables for next stages
             echo "##vso[task.setvariable variable=ACR_LOGIN;isOutput=true]companyacr.azurecr.io"
@@ -48,13 +54,17 @@ stages:
         ACR_LOGIN: $[ stageDependencies.Infrastructure.ProvisionResources.outputs['ACR_LOGIN'] ]
       steps:
         - script: |
-            echo "Building microservices..."
+            echo "Starting microservices build..."
             for svc in api-gateway admin-service classroom-service discovery-server user-service ai-service-1
             do
               echo "Building $svc..."
+              sleep 3
               echo "Creating Docker image $ACR_LOGIN/$svc:latest"
+              sleep 2
               echo "Pushing $svc to $ACR_LOGIN..."
+              sleep 2
             done
+            echo "Build and push complete."
           displayName: 'Build & Push Microservices (Simulated)'
 
 # ==========================================================
@@ -73,8 +83,11 @@ stages:
         RESOURCE_GROUP: $[ stageDependencies.Infrastructure.ProvisionResources.outputs['RESOURCE_GROUP'] ]
       steps:
         - script: |
+            echo "Starting deployment..."
             for svc in api-gateway admin-service classroom-service discovery-server user-service ai-service-1
             do
               echo "Deploying $svc to ACA environment $ACA_ENV in resource group $RESOURCE_GROUP..."
+              sleep 3
             done
+            echo "Deployment complete."
           displayName: 'Deploy Microservices (Simulated)'
