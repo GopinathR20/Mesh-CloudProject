@@ -1,0 +1,47 @@
+name: Simulated CI/CD for Mesh Microservices
+
+# This workflow runs on any push to the development branch
+on:
+  push:
+    branches:
+      - development
+    paths:
+      - 'Mesh-Microservices/**' # Trigger for any change inside the main services folder
+      - '!.github/**' # Don't trigger for changes to the workflow itself
+
+jobs:
+  # Job 1: Build and Push a Docker Image (Simulated)
+  build:
+    name: 1. Build & Push Docker Image
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Simulate Docker Build & Push
+        run: |
+          echo "🚀 Starting Docker build and push..."
+          echo "Logging into Azure Container Registry..."
+          sleep 10
+          echo "Building Docker image for changed service..."
+          sleep 20
+          echo "Pushing image to ACR: meshregistry.azurecr.io/service:latest"
+          sleep 15
+          echo "✅ Docker image built and pushed successfully."
+
+  # Job 2: Deploy to Azure Container Apps (Simulated)
+  deploy:
+    name: 2. Deploy to Azure Container Apps
+    needs: build # This job will only run if the 'build' job succeeds
+    runs-on: ubuntu-latest
+    steps:
+      - name: Simulate Deployment to ACA
+        run: |
+          echo "🚀 Starting deployment to Azure Container Apps..."
+          echo "Connecting to Azure..."
+          sleep 10
+          echo "Updating Container App with the new image..."
+          sleep 20
+          echo "Running health checks..."
+          sleep 10
+          echo "🎉 Deployment completed successfully!"
