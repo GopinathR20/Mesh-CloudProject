@@ -1,47 +1,35 @@
-name: Simulated CI/CD for Mesh Microservices
+name: Build and Deploy to Azure
 
-# This workflow runs on any push to the development branch
 on:
   push:
     branches:
       - development
     paths:
-      - 'Mesh-Microservices/**' # Trigger for any change inside the main services folder
-      - '!.github/**' # Don't trigger for changes to the workflow itself
+      - 'user-service/**' # Example for user-service
 
 jobs:
-  # Job 1: Build and Push a Docker Image (Simulated)
-  build:
-    name: 1. Build & Push Docker Image
+  build-and-deploy:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
         uses: actions/checkout@v3
 
-      - name: Simulate Docker Build & Push
-        run: |
-          echo "🚀 Starting Docker build and push..."
-          echo "Logging into Azure Container Registry..."
-          sleep 10
-          echo "Building Docker image for changed service..."
-          sleep 20
-          echo "Pushing image to ACR: meshregistry.azurecr.io/service:latest"
-          sleep 15
-          echo "✅ Docker image built and pushed successfully."
+      # Step 1: Azure Login
+      - name: Azure Login
+        uses: azure/login@v1
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
 
-  # Job 2: Deploy to Azure Container Apps (Simulated)
-  deploy:
-    name: 2. Deploy to Azure Container Apps
-    needs: build # This job will only run if the 'build' job succeeds
-    runs-on: ubuntu-latest
-    steps:
-      - name: Simulate Deployment to ACA
+      # Step 2: Login to ACR
+      - name: Login to ACR
+        uses: docker/login-action@v2
+        with:
+          registry: meshregistry6a333.azurecr.io
+          username: ${{ secrets.ACR_USERNAME }} # You'll need to create ACR_USERNAME and ACR_PASSWORD secrets
+          password: ${{ secrets.ACR_PASSWORD }}
+
+      # Step 3: Build and Push Docker Image
+      - name: Build and Push Docker Image
         run: |
-          echo "🚀 Starting deployment to Azure Container Apps..."
-          echo "Connecting to Azure..."
-          sleep 10
-          echo "Updating Container App with the new image..."
-          sleep 20
-          echo "Running health checks..."
-          sleep 10
-          echo "🎉 Deployment completed successfully!"
+          docker build -t meshregistry6a333.azurecr.io/user-service:${{ github.sha }} -f user-service/Dockerfile ./user-service
+          docker push meshregistry6a333.azurecr.io/user-service:${{ github.sha }}
